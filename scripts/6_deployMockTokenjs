@@ -1,0 +1,24 @@
+const { ethers, network } = require("hardhat");
+
+async function main() {
+
+    const { name: networkName } = network;
+    console.log(`Deploying MockToken USDC to ${networkName}...`);
+
+    const [deployer] = await ethers.getSigners();
+    // Deploy MockToken contract
+    console.log("Constructor Params::", "Mock Token USDC", "USDC", 1000000000000, 6);
+    const mockToken = await ethers.deployContract("MockToken", ["Mock Token USDC", "USDC", 1000000000000, 6]);
+    console.log("Waiting for the deployment tx to confirm...");
+    await mockToken.waitForDeployment();
+    console.log("MockToken address:", await mockToken.getAddress());
+
+    // Checking the deployer's balance
+    const balance = await mockToken.balanceOf(await deployer.getAddress());
+    console.log("Deployer's MockToken balance:", ethers.formatUnits(balance, await mockToken.decimals()));
+}
+
+main().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+});
